@@ -1,0 +1,12 @@
+{
+  "_help": "这是模板，不会被脚本读取。复制为同目录 config.json 后，优先用 `python3 flow.py init` 自动生成真实值；也可以手动改。路径支持绝对路径或 ~ 开头。",
+  "vault": "~/Documents/MyContentVault",
+  "episodes_dir": "~/Documents/MyContentVault/episodes",
+  "ffmpeg": "",
+  "ffprobe": "",
+  "canvas": "1920x1080",
+  "max_duration": 120,
+  "style_policy": "every-episode",
+  "onboarded": false,
+  "created": "YYYY-MM-DD"
+}

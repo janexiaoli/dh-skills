@@ -1,0 +1,20 @@
+# 运行时本地配置（含本机绝对路径，不入库；模板见 .flow/config.example.json）
+.flow/config.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 每期工程产物（由 flow.py new 在 episodes_dir 下生成，不随 skill 分发）
+episodes/
+frames/
+frames_check/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

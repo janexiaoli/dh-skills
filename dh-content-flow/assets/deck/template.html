@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>$title</title>
+<style>
+:root{
+  --bg:$bg; --dot:$dot; --card:$card; --border:$border; --ink:$ink; --gray:$gray;
+  --accent:$accent; --accent2:$accent2; --accent3:$accent3; --amber:$amber; --yellow:$yellow; --line:$line;
+  --dark:$dark; --redsoft:$redsoft; --greensoft:$greensoft;
+  --radius:${radius}px; --dst:${dot_size}px; --accsoft:$accsoft; --soft:$soft;
+  --cn:$font; --mono:$mono;
+  --card-shadow:0 4px 12px rgba(120,105,70,.10),0 16px 32px rgba(120,105,70,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{
+  background-color:var(--bg);
+  background-image:radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+  background-size:var(--dst) var(--dst);
+  background-position:7px 7px;
+  font-family:var(--cn);color:var(--ink);
+  position:relative;
+}
+/* ① 顶部左：珊瑚红圆点 + 专栏名 */
+.dot{position:absolute;left:$pad;top:44px;width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.hcol{position:absolute;left:$hcol_left;top:33px;font-size:26px;font-weight:800;letter-spacing:1px}
+/* ② 顶部右：页码 + 极简步骤导航 */
+.hnum{position:absolute;right:$pad;top:34px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:22px;letter-spacing:2px;color:var(--gray)}
+.nav{position:absolute;right:$pad;top:70px;display:flex;gap:7px;justify-content:flex-end}
+.nav i{display:block;width:22px;height:4px;border-radius:2px;background:var(--line)}
+.nav i.on{background:var(--accent)}
+.hline{position:absolute;left:$pad;top:104px;width:$line_w;height:1px;background:var(--line)}
+/* 章节导航胶囊条：当前章墨黑高亮，已讲灰，未讲淡 */
+.chbar{position:absolute;left:$pad;top:122px;display:flex;gap:14px;align-items:center}
+.chip{padding:9px 22px;border-radius:999px;font-size:24px;font-weight:700;letter-spacing:1px;
+  background:var(--card);border:1px solid var(--border);color:var(--gray);white-space:nowrap}
+.chip.done{color:var(--gray)}
+.chip.todo{color:var(--vtcolor);border-color:var(--line);background:transparent}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* 竖排标签 */
+.vtag{position:absolute;right:$vt_right;top:170px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.vtag span{writing-mode:vertical-rl;font-family:var(--mono);font-size:17px;letter-spacing:6px;color:$vtcolor}
+/* 内容区：避让右下角头像窗与底部字幕安全区 */
+.content{position:absolute;left:$pad;top:$content_top;width:$content_w;height:$content_h;z-index:1;
+  display:flex;flex-direction:column;justify-content:flex-start;gap:28px}
+.content.center{justify-content:center}
+/* ③ 右下角：圆形出镜头像窗（占位，成片由人像叠加覆盖） */
+.avph{position:absolute;left:$av_x;top:$av_y;width:$av_d;height:$av_d;border-radius:50%;
+  background:var(--accsoft);border:6px solid #fff;box-shadow:0 14px 34px rgba(60,45,20,.16);
+  display:$avph_display;align-items:center;justify-content:center}
+.avph span{font-family:var(--mono);font-size:16px;letter-spacing:2px;color:$vtcolor}
+/* big 档：9:16 竖屏圆角矩形画中画（原片直出，不切头顶） */
+.avph.vr{width:396px;height:704px;border-radius:26px}
+/* hero 大字下方：三张并排要点卡 */
+.hcards{display:flex;gap:22px;width:100%;margin-top:10px}
+.hcard{flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--card-shadow)}
+.hcard .hrow{font-size:27px;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.3}
+.hcard .hrow .arrow{color:var(--accent2);font-weight:800}
+.hcard .hl{color:var(--accent);background:$redsoft;border-radius:8px;padding:2px 10px}
+.hcard .hdesc{font-size:23px;color:var(--gray);line-height:1.5}
+/* ④ 底部：字幕安全区（默认只留白；subbar=1 时画深色圆角占位条） */
+.subsafe{position:absolute;left:0;bottom:0;width:1920px;height:$sub_h;pointer-events:none}
+.subbar{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;width:1180px;height:96px;
+  border-radius:48px;background:var(--dark);display:$subbar_display;align-items:center;justify-content:center}
+.subbar span{color:rgba(255,255,255,.66);font-size:26px;letter-spacing:2px}
+/* hero：结论先行的大字中心 */
+.kicker{font-size:28px;letter-spacing:2px;color:var(--gray);font-weight:700}
+.big{font-size:150px;line-height:1.08;font-weight:800;letter-spacing:-2px}
+.big em{font-style:normal;color:var(--accent2)}
+mk{display:inline-block;position:relative;padding:0;z-index:0}
+mk::before{content:"";position:absolute;inset:-.075em -.025em -.055em -.025em;border:4px solid var(--accent);
+  border-radius:50%;transform:rotate(-1.4deg);z-index:-1}
+.subrule{width:120px;height:5px;background:var(--accent);border-radius:3px;margin:6px 0 0}
+.sub{font-size:42px;color:var(--gray);letter-spacing:1px;font-weight:700}
+.big .red{color:var(--accent)}
+.flowline{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:30px;font-weight:700;letter-spacing:1px}
+.flowline .flst{color:var(--gray);text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.flowline .flar{color:var(--accent);font-weight:800}
+.flowline .flfin{color:var(--accent2);font-weight:800}
+/* cards：模块化卡片（贴合高度，序号色块 + 标题 + 说明） */
+.cards{display:flex;gap:26px;align-items:stretch}
+.card{flex:1;min-height:236px;justify-content:flex-start;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:38px 34px;box-shadow:var(--card-shadow);
+  display:flex;flex-direction:column;gap:20px}
+.cno{flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:var(--accsoft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:24px;font-weight:800;letter-spacing:1px}
+.ct{font-size:46px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.cd{font-size:30px;line-height:1.55;color:var(--gray)}
+/* compare：双栏反差 + 转化指示 */
+.cmp{display:flex;gap:120px;align-items:stretch;position:relative}
+.col{flex:1;background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:38px 34px;display:flex;flex-direction:column;gap:22px;box-shadow:var(--card-shadow)}
+.col.bad{background:$redsoft;border-color:var(--accent)}
+.col.good{border-color:var(--accent3)}
+.clabel{display:inline-block;align-self:flex-start;font-size:24px;font-weight:800;padding:8px 18px;border-radius:999px;letter-spacing:1px}
+.col.bad .clabel{background:$redsoft;color:var(--accent)}
+.col.good .clabel{background:$greensoft;color:var(--accent3)}
+.col p{font-size:32px;line-height:1.55}
+.carrow{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:2;
+  background:var(--accent2);color:#fff;border-radius:999px;padding:7px 13px;font-size:21px;font-weight:800;
+  max-width:118px;overflow:hidden;
+  white-space:nowrap;box-shadow:0 8px 18px rgba(30,58,110,.22)}
+/* steps：流程条 */
+.steps{display:flex;gap:16px}
+.step{flex:1;min-height:230px;justify-content:center;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:30px 20px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.step.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px $redsoft,0 10px 24px $shadow2}
+.sn{font-family:var(--mono);font-size:22px;color:var(--gray)}
+.st{font-size:34px;font-weight:800;text-align:center}
+/* ladder：横向递进卡（贴合内容高度，序号色块 + 大标题 + 说明 + 底注） */
+.lad{display:flex;align-items:center;gap:22px}
+.lcol{position:relative;flex:1;min-height:256px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:36px 30px;display:flex;flex-direction:column;justify-content:flex-start;gap:20px;
+  box-shadow:var(--card-shadow)}
+.lcol.on{border-color:var(--accent);background:#fff}
+.lno{flex:0 0 60px;width:60px;height:60px;border-radius:50%;background:var(--accsoft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:26px;font-weight:800}
+.lt{font-size:42px;font-weight:800;line-height:1.22;letter-spacing:-.5px}
+.ld{font-size:28px;color:var(--gray);line-height:1.55}
+.lup{position:absolute;top:24px;right:26px;margin:0;color:var(--accent);font-size:24px;font-weight:800}
+/* flow：四列要点卡片 */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:stretch;width:100%}
+.fnode{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:30px 26px;display:flex;flex-direction:column;gap:18px;min-height:216px;justify-content:flex-start;
+  box-shadow:var(--card-shadow)}
+.fnode.on{border-color:var(--accent);background:#fff}
+.fn{flex:0 0 54px;width:54px;height:54px;border-radius:50%;background:var(--accsoft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:23px;font-weight:800}
+.ft{font-size:36px;font-weight:800;line-height:1.2}
+.fd{font-size:26px;color:var(--gray);line-height:1.5}
+.far{color:var(--accent2);font-size:32px;font-weight:800}
+/* pyramid：三层金字塔（结论先行的总分结构） */
+.pyr{display:flex;flex-direction:column;gap:20px;align-items:center;width:100%}
+.prow{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.pblk{height:88px;display:flex;align-items:center;justify-content:center;color:#fff;
+  font-size:36px;font-weight:800;letter-spacing:.5px;border-radius:8px;box-shadow:0 8px 18px rgba(30,58,110,.16)}
+.pd{font-size:26px;color:var(--gray);line-height:1.35;text-align:center}
+/* cycle：闭环 / 飞轮 */
+.cyc{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:18px 150px;width:100%}
+.cnode{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 22px;font-size:30px;font-weight:800;display:flex;gap:12px;align-items:center}
+.cnode b{font-family:var(--mono);font-size:19px;color:var(--accent)}
+.cloop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--accent2);color:#fff;
+  border-radius:50%;width:104px;height:104px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:800;letter-spacing:1px;box-shadow:0 10px 24px rgba(30,58,110,.28)}
+/* capsules：模块化胶囊网格（序号 + 微图标） */
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;width:100%}
+.caps .cula:last-child:nth-child(odd){grid-column:1 / -1}
+.cula{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--border);
+  border-radius:999px;padding:24px 28px;box-shadow:0 6px 16px $shadow2}
+.cic{flex:0 0 52px;height:52px;border-radius:50%;background:var(--accsoft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800}
+.ct2{font-size:33px;font-weight:800;line-height:1.25}
+.ct2 em{font-style:normal;color:var(--accent)}
+/* figure：证据数字 + 右侧例子卡 */
+.fig{display:flex;gap:60px;align-items:center;width:100%}
+.figmain{display:flex;flex-direction:column;gap:20px;flex:0 0 44%}
+.fnum{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:136px;font-weight:800;color:var(--accent2);line-height:1}
+.fnum em{font-style:normal;color:var(--accent)}
+.fnote{font-size:33px;color:var(--gray);line-height:1.5}
+.fex{flex:1;display:flex;flex-direction:column;gap:20px}
+.fcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px 28px;
+  display:flex;flex-direction:column;gap:8px;box-shadow:var(--card-shadow)}
+.fcard .ft2{font-size:32px;font-weight:800}
+.fcard .fd2{font-size:26px;color:var(--gray);line-height:1.5}
+/* recap：收尾三栏汇总（左大数字卡 + 中列两例子卡 + 右竖框） */
+.recap{display:flex;flex-direction:column;gap:26px;width:100%}
+.recaphead{font-size:56px;font-weight:800;line-height:1.15;letter-spacing:-1px}
+.recaphead .red{color:var(--accent)}
+.recapbody{display:flex;gap:26px;align-items:stretch}
+.rplead{flex:0 0 330px;background:var(--card);border:1px solid var(--border);border-radius:22px;
+  padding:34px 30px;display:flex;flex-direction:column;gap:18px;box-shadow:0 10px 22px $shadow2}
+.rpnum{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:112px;font-weight:800;
+  color:var(--accent2);line-height:1}
+.rpnum em{font-style:normal;color:var(--accent)}
+.rptitle{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.rpbar{width:64px;height:5px;background:var(--accent);border-radius:3px}
+.rpnote{font-size:26px;color:var(--gray);line-height:1.55}
+.rpfoot{margin-top:auto;padding-top:18px;border-top:1px dashed var(--line);font-size:25px;font-weight:700}
+.rpfoot .ar{color:var(--accent2);font-weight:800}
+.rpmid{flex:1;display:flex;flex-direction:column;gap:22px}
+.rpcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 30px;
+  display:flex;flex-direction:column;gap:14px;box-shadow:var(--card-shadow)}
+.rctop{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.rchead{display:flex;align-items:baseline;gap:14px}
+.rcno{font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:1px}
+.rpcard.blue .rcno{color:var(--accent2)}
+.rpcard.red .rcno{color:var(--accent)}
+.rct{font-size:36px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
+.rctag{font-size:23px;color:var(--gray);font-weight:700;white-space:nowrap}
+.rcd{font-size:27px;color:var(--gray);line-height:1.5}
+.rcpts{display:flex;gap:14px;flex-wrap:wrap;padding-top:14px;border-top:1px dashed var(--line);
+  font-size:24px;color:var(--gray)}
+.rcpts i{font-style:normal}
+/* endcap：收口指令 */
+.cap{background:var(--dark);border-radius:var(--radius);padding:46px 50px;display:flex;flex-direction:column;gap:16px}
+.cap .capt{font-size:44px;font-weight:800;color:#fff;line-height:1.38}
+.cap .caps{font-size:27px;color:rgba(255,255,255,.72)}
+/* demo：成品示例展示（背调表 / 文案段落），重点行·句红框高亮 */
+.demo{display:flex;flex-direction:column;gap:18px;width:100%}
+.dbig{font-size:58px;font-weight:800;letter-spacing:-1px;line-height:1.15}
+.dtitle{font-size:33px;font-weight:800;letter-spacing:1px;color:var(--ink)}
+.dtbl{display:flex;flex-direction:column;gap:18px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:28px 36px;box-shadow:var(--card-shadow)}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px dashed var(--line)}
+.dtag{font-size:23px;color:var(--gray);letter-spacing:1px;background:var(--accsoft);
+  border-radius:999px;padding:7px 16px;white-space:nowrap}
+.dgroup{display:flex;flex-direction:column;gap:10px}
+.dgroup.gred{background:$redsoft;border-radius:16px;padding:16px 20px}
+.glabel{font-size:25px;font-weight:800;letter-spacing:1px}
+.gblue .glabel{color:var(--accent2)}
+.gred .glabel{color:var(--accent)}
+.drow3{display:flex;align-items:center;gap:24px;padding:7px 12px;border-radius:12px}
+.drow3 .dk{flex:0 0 188px;font-size:27px;font-weight:800;display:flex;align-items:center;gap:12px}
+.drow3 .dk::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gray);flex:0 0 8px}
+.gred .drow3 .dk::before{background:var(--accent)}
+.drow3 .dv{flex:1;font-size:27px;font-weight:700;line-height:1.35}
+.drow3 .dnote{flex:0 0 230px;text-align:right;font-size:25px;color:var(--gray)}
+.dnote.red{color:var(--accent);font-weight:700}
+.dnote.blue{color:var(--accent2);font-weight:700}
+.drow{display:flex;align-items:center;gap:28px;padding:18px 20px;border-radius:14px;border:1px dashed transparent}
+.drow .dk{flex:0 0 220px;font-size:30px;font-weight:800}
+.drow .dv{font-size:30px;color:var(--gray);line-height:1.4}
+.drow.hl{background:$redsoft;border:1.5px solid var(--accent)}
+.drow.hl .dv{color:var(--accent);font-weight:700}
+.dlines{display:flex;flex-direction:column;gap:20px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:38px 38px;box-shadow:var(--card-shadow)}
+.dline{font-size:32px;line-height:1.5;padding:18px 24px;border-radius:14px;border-left:4px solid var(--line)}
+.dline.hl{background:$redsoft;border-left:4px solid var(--accent);color:var(--accent);font-weight:800}
+.dcall{align-self:flex-start;font-size:27px;color:var(--gray);letter-spacing:1px}
+/* 超大浅灰编号水印，铺背景纵深 */
+.wm{position:absolute;right:70px;top:196px;font-family:var(--mono);font-variant-numeric:tabular-nums;
+  font-size:300px;font-weight:800;color:var(--line);opacity:.14;letter-spacing:-10px;line-height:1;
+  pointer-events:none;z-index:0;user-select:none}
+/* 脚注（在字幕安全区之上，右侧避让左下头像） */
+.foot{position:absolute;right:$pad;bottom:$foot_bottom;font-size:19px;color:var(--gray);letter-spacing:1px}
+/* 分步淡入：data-anim=on 才开，截图默认关（保证静帧完整） */
+body[data-anim="on"] .rv{opacity:0;transform:translateY(14px);animation:rv .55s cubic-bezier(.22,.61,.36,1) forwards}
+body[data-anim="on"] .rv:nth-child(1){animation-delay:.05s}
+body[data-anim="on"] .rv:nth-child(2){animation-delay:.35s}
+body[data-anim="on"] .rv:nth-child(3){animation-delay:.65s}
+body[data-anim="on"] .rv:nth-child(4){animation-delay:.95s}
+body[data-anim="on"] .rv:nth-child(5){animation-delay:1.25s}
+@keyframes rv{to{opacity:1;transform:none}}
+</style>
+</head>
+<body data-anim="$anim">
+<div class="dot"></div><div class="hcol">$hcol</div>
+<div class="hnum">$hnum</div>
+<div class="nav">$nav</div>
+<div class="hline"></div>
+<div class="chbar">$chbar</div>
+<div class="vtag"><span>$vtag_en</span><span>$vtag_cn</span></div>
+<div class="avph $av_class"><span>占位 · 成片覆盖</span></div>
+<div class="wm">$wm</div>
+<div class="content $content_class">$body</div>
+<div class="subsafe"><div class="subbar"><span>字幕安全区 · 不放内容</span></div></div>
+<div class="foot">$foot</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# dh-content-flow 的核心脚本（flow.py、scripts/build_deck.py、
+# scripts/lint_script.py、scripts/make_video.py）只使用 Python 3.9+ 标准库，
+# 不需要 pip install 任何第三方包。直接 `python3 flow.py ...` 即可。
+#
+# 真正的外部依赖是下面这些系统工具（安装方法见 README「环境要求」）：
+#   ffmpeg   成片合成 / 抽帧 / 读媒体信息，需含 libx264 与 libass（字幕烧录）
+#   Chrome   可选：build_deck.py 用无头 Chrome 把 HTML 逐页截成 PNG；
+#            不装也能生成 HTML，只是不自动截图（加 --no-shot）
+#   中文字体 可选：截图与烧字幕时防止中文显示成方块，推荐 Noto Sans CJK / 思源黑体
+#
+# 可选 Python 包（仅当你要自己写高级合成脚本，例如用 PIL 逐帧渲染胶囊字幕、
+# 顶部进度条、人像画中画时才需要；本仓库自带脚本不依赖它）：
+# Pillow>=9.0
