@@ -15,7 +15,7 @@
     python3 flow.py lint 稿子.md
     python3 flow.py check 成片.mp4 --at 0.5,12.4,26
 
-所有脚本仅用 Python 3.8+ 标准库；外部依赖 ffmpeg（合成/抽帧）、Chrome（可选截图）。
+所有脚本仅用 Python 3.9+ 标准库；外部依赖 ffmpeg（合成/抽帧）、Chrome（可选截图）。
 """
 
 import argparse

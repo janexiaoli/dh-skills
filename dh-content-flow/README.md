@@ -53,13 +53,34 @@ sudo apt update && sudo apt install ffmpeg fonts-noto-cjk
 
 ## 安装
 
-本 skill 是公开仓库 [`janexiaoli/dh-skills`](https://github.com/janexiaoli/dh-skills) 里的一个子目录（同一 monorepo 还有配套选题 skill `dh-topic-flow`）。把 `dh-content-flow/` 放到你的 Agent 客户端用户 Skill 目录即可（不同客户端路径不同，常见为 `~/.xxx/skills/dh-content-flow`）：
+本 skill 是公开仓库 [`janexiaoli/dh-skills`](https://github.com/janexiaoli/dh-skills) 里的一个子目录（同一 monorepo 还有配套选题 skill `dh-topic-flow`）。它是给 **AI Agent 客户端**用的技能包，判断标志是文件夹里有 `SKILL.md`。把整个 `dh-content-flow/` 文件夹放进客户端的 **skills 目录**即可，最终要能看到 `<skills目录>/dh-content-flow/SKILL.md`。
+
+**各客户端 skills 目录（按你的客户端选一个）：**
+
+| 客户端 | 个人 skills 目录 |
+|---|---|
+| Claude Code（官方标准，最稳） | macOS/Linux：`~/.claude/skills/`；Windows：`%USERPROFILE%\.claude\skills\` |
+| 豆包桌面端 | macOS：`~/Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.user_skills/`；Windows 在 `%APPDATA%\Doubao\...` 下对应位置（版本不同时，在客户端设置里搜“技能/skills”，或在应用支持目录找 `.user_skills`） |
+| 其他支持 Agent Skills 的客户端（Cursor 等） | 查该客户端文档的 “skills 目录”，把含 `SKILL.md` 的文件夹放进去；找不到就用下面的“网页版”方式 |
+
+**命令行安装（macOS/Linux，先建目录再复制，避免目标不存在报错）：**
 
 ```bash
-# 克隆整个 monorepo（含 dh-content-flow 与 dh-topic-flow）
 git clone https://github.com/janexiaoli/dh-skills.git
-cp -R dh-skills/dh-content-flow ~/.xxx/skills/   # 路径换成你客户端的 skills 目录
+mkdir -p ~/.claude/skills
+cp -R dh-skills/dh-content-flow dh-skills/dh-topic-flow ~/.claude/skills/
+ls ~/.claude/skills/dh-content-flow/SKILL.md   # 能打印出路径即装好
 ```
+
+Windows PowerShell：
+
+```powershell
+git clone https://github.com/janexiaoli/dh-skills.git
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills" | Out-Null
+Copy-Item -Recurse -Force dh-skills\dh-content-flow, dh-skills\dh-topic-flow "$env:USERPROFILE\.claude\skills\"
+```
+
+**只有对话框、没有 skills 目录的 AI（网页版）**：把整个 `dh-skills` 文件夹（或下载的 ZIP）上传/拖进对话，然后说：“读 `dh-content-flow/SKILL.md`，以后做口播视频按这个文件的流程执行，需要细节就读同目录 `references/` 下的文件。”
 
 也可以在 GitHub 仓库页点绿色 `Code → Download ZIP`，解压后只取 `dh-content-flow/` 目录；或不依赖任何 Agent，直接在命令行用 `scripts/` 下的脚本。
 
@@ -80,7 +101,7 @@ python3 scripts/lint_script.py examples/script.example.md
 python3 scripts/build_deck.py --shots examples/shots.example.json \
   --out /tmp/dh_demo/deck --frames /tmp/dh_demo/frames
 
-# 3) 造一段 12 秒测试音频（有自己的配音 wav/mp3 可跳过这步）
+# 3) 造一段 12 秒测试音频（蜂鸣音，只为验证合成链路；有自己的配音 wav/mp3 可跳过这步）
 ffmpeg -y -f lavfi -i "sine=frequency=440:duration=12" -ar 44100 -ac 2 /tmp/dh_demo/voice.wav
 
 # 4) 合成最小成片：4 页均分 12 秒（可选 --subs 字幕 / --bgm 背景音乐）
@@ -208,7 +229,7 @@ dh-content-flow/
 
 **适合**：做系列化知识口播 / 干货讲解 / 产品与方法论分享的个人创作者、运营、小团队；想要"风格统一、流程可复用、每期末尾能复盘沉淀"的人。
 
-**不适合**：需要复杂多轨剪辑、特效转场、批量矩阵搬运、自动发布的场景——那些请用专业剪辑软件或矩阵工具。
+**不适合**：需要复杂多轨剪辑、特效转场、批量矩阵搬运、自动发布的场景——那些请用专业剪辑软件或矩阵工具。也不适合完全不想碰命令行、不愿装 Python / ffmpeg 的纯小白：本 skill 是给 AI Agent + 命令行用的工作流，不是点一下就出片的一键工具，这类需求建议先用现成数字人 SaaS 或剪映模板。
 
 ---
 
@@ -221,7 +242,18 @@ dh-content-flow/
 做无头像纯分页版（`mode --avatar no`），或用"照片 + TTS 配音"。`make_video.py` 不要求人像。
 
 **Q：没有 TTS / 配音怎么办？**
-任意 TTS 都行（系统 `say`、开源 edge-tts、商业配音工具），导出 wav/mp3 后 `flow.py voice <期号> <文件>`；也可以自己录音。
+配音是外部环节，skill 不绑定任何 TTS，三选一即可；导出 wav/mp3 后 `flow.py voice <期号> <文件>`（或直接给 `make_video.py --audio`），也可以自己录音。
+
+1. **零安装·系统自带（macOS，适合先跑通）**：系统自带中文女声 `Tingting`（婷婷），可直接合成并转 wav（已在 macOS 实测）：
+
+   ```bash
+   say -v Tingting -o /tmp/voice.aiff "这里放定稿口播稿"
+   ffmpeg -y -i /tmp/voice.aiff -ar 44100 -ac 2 /tmp/voice.wav
+   ```
+
+   想看更多中文语音：`say -v '?' | grep -i zh`。注意列表里带括号的完整名称（如 `Eddy (中文（中国大陆）)`）要**整体加引号**使用，只写短名 `Eddy` 可能合成出空音频。系统语音偏机械，适合验证链路；正式成片建议用下面第 2、3 种更自然的声音。Windows 可用系统朗读，或用剪映的“文本朗读”导出音频。
+2. **免费·音质好·跨平台**：`pip install edge-tts` 后执行 `edge-tts --voice zh-CN-XiaoxiaoNeural --text "这里放定稿口播稿" --write-media /tmp/voice.mp3`（`edge-tts --list-voices` 看全部声音；edge-tts 是外部工具、不是本 skill 的依赖，核心脚本仍零第三方包）。
+3. **图形界面·最省事**：剪映 / 豆包 / 任意配音工具里把稿子“文本朗读”导出音频，或直接用手机录一段口播。
 
 **Q：`build_deck.py` 找不到 Chrome？**
 用 `--chrome "/path/to/Chrome"` 指定，或设环境变量 `CHROME_BIN`；也可以加 `--no-shot` 只生成 HTML，自行用浏览器打开截图。

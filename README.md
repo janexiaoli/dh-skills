@@ -58,6 +58,7 @@ git clone https://github.com/janexiaoli/dh-skills.git
 - 想要一条龙自动发布、自动涨粉的 —— 这套只管做到成片，**不代点发布**。
 - 想做纯 AI 数字人（照片生成口型）的 —— 这里的人像用你自己的真实原片，或你自己的数字人工具导出。
 - 想做剧情 / 短剧 / 多机位拍摄的 —— 这套是单人对着镜头讲一件事的形态，分页画面 + 人像窗。
+- 完全不想碰命令行、也不愿装 Python / ffmpeg 的纯小白 —— 这套需要你会复制粘贴命令、装两个系统工具、把文件夹放进 skills 目录；只想点按钮出片的话，先用现成数字人 SaaS 或剪映模板更合适。
 
 ---
 
@@ -77,13 +78,20 @@ git clone https://github.com/janexiaoli/dh-skills.git
 
 **1. 装到你的 AI 客户端**
 
+skill 的标志是文件夹里有 `SKILL.md`。把 `dh-content-flow/`、`dh-topic-flow/` 两个文件夹放进客户端的 **skills 目录**（不同客户端位置不同）：
+
+- **Claude Code**（官方个人技能目录）：macOS/Linux `~/.claude/skills/`，Windows `%USERPROFILE%\.claude\skills\`
+- **豆包桌面端**：macOS `~/Library/Application Support/Doubao/Default/.doubao/agent_mode/workspace/.user_skills/`（以客户端实际版本为准）
+- **其他客户端（Cursor 等）**：查其文档的 skills 目录；找不到就用下面的网页版方式
+
 ```bash
 git clone https://github.com/janexiaoli/dh-skills.git
-# 把两个 skill 目录复制到你客户端的 skills 目录（不同客户端路径不同）
-cp -R dh-skills/dh-topic-flow dh-skills/dh-content-flow ~/.claude/skills/
+mkdir -p ~/.claude/skills   # 目录已存在会跳过；Windows PowerShell 用 New-Item -Force
+cp -R dh-skills/dh-content-flow dh-skills/dh-topic-flow ~/.claude/skills/
+ls ~/.claude/skills/dh-content-flow/SKILL.md   # 能看到文件即装好
 ```
 
-只有一个对话框的 AI（网页版）：把整个文件夹上传，然后说一句
+只有一个对话框、没有 skills 目录的 AI（网页版）：把整个 `dh-skills` 文件夹（或 ZIP）上传，然后说一句
 
 > 读 `dh-skills/dh-topic-flow/SKILL.md` 和 `dh-skills/dh-content-flow/SKILL.md`，以后做口播视频按这两个文件里的流程执行，需要细节就读同目录 `references/` 下的文件。
 
@@ -182,7 +190,8 @@ dh-topic-flow/
   SKILL.md                 入口：4 步 + 3 条硬值
   references/00-distill.md 蒸馏对照表（原文 → 保留/降级/丢弃）
   references/01–06.md      人群、灵感来源、打分、包装、出处、视频交接
-  scripts/topic_score.py   五维加权打分
+  scripts/topic_score.py   五维加权打分（支持 --help）
+  examples/candidates.example.json  可直接跑通的打分示例
 
 dh-content-flow/
   SKILL.md                 Agent 入口：5 步 + 硬规则
