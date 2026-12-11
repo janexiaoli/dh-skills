@@ -76,17 +76,17 @@ def verdict(score):
 
 
 def main():
-    if len(sys.argv) < 2:
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__)
-        sys.exit(2)
+        sys.exit(0 if len(sys.argv) >= 2 else 2)
     path = Path(sys.argv[1]).expanduser()
     if not path.exists():
-        sys.exit("[error] 文件不存在：%s" % path)
+        sys.exit("[error] 文件不存在：%s\n输入格式见 references/03-score.md，或参考 examples/candidates.example.json" % path)
 
     data = json.loads(path.read_text(encoding="utf-8"))
     cands = data.get("candidates") or []
     if not cands:
-        sys.exit("[error] candidates 为空")
+        sys.exit("[error] candidates 为空；格式见 references/03-score.md，或参考 examples/candidates.example.json")
 
     any_problem = False
     print("=" * 70)

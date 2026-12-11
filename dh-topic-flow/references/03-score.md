@@ -33,9 +33,11 @@
 
 ```bash
 python3 scripts/topic_score.py candidates.json
+# 或直接跑仓库自带的完整示例（应输出“拍”和 [PASS]）：
+python3 scripts/topic_score.py examples/candidates.example.json
 ```
 
-输入格式：
+输入格式（下面是一份能直接跑通的完整示例，同样存于 `examples/candidates.example.json`）：
 
 ```json
 {
@@ -43,15 +45,23 @@ python3 scripts/topic_score.py candidates.json
     {
       "id": "A",
       "angle": "领导点破 AI 味，我删了 3 类词",
-      "dims": {"受众": 5, "标题": 5, "钩子": 5, "增量": 4, "独占": 4},
+      "dims": {"受众": 5, "标题": 4, "钩子": 5, "增量": 4, "独占": 4},
       "gut": 5,
       "hood": "周报第三次被领导退回，他就一句：这是 AI 写的吧",
-      "titles": ["周报被领导退回3次，我只删了3类词"],
-      "topics": ["周报", "AI写周报", "AI味", "领导", "职场干货"]
+      "audience": "刚工作 1–3 年、写周报或汇报总被说像 AI 的职场人",
+      "stage": "卡在要不要改写法的第一步：怕删了词反而不会写",
+      "titles": [
+        "周报被退3次，我只删了3类词",
+        "AI写的周报，领导一眼看穿",
+        "删了这3类词，周报一次过"
+      ],
+      "topics": ["周报", "AI写周报", "AI味", "领导", "职场干货", "汇报技巧"]
     }
   ]
 }
 ```
+
+字段要求：`dims` 五维各 1–5 分；`titles` 至少 3 版、每版 ≤17 字；`topics` 5–20 个；`angle` / `hood` / `audience` / `stage` 四项闸门必填。
 
 脚本会做四件事：算规则分、给判定、校验标题字数与话题数量、检查闸门四项是否齐。
 
